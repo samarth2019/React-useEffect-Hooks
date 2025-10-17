@@ -1,9 +1,11 @@
 import React, { useEffect } from "react";
+import { useCart, type Product } from "../context/CartContext";
 
 export default function Products() {
-  const [products, setProducts] = React.useState<any[]>([]);
-  const [filteredProducts, setFilteredProducts] = React.useState<any[]>([]);
+  const [products, setProducts] = React.useState<Product[]>([]);
+  const [filteredProducts, setFilteredProducts] = React.useState<Product[]>([]);
   const [search, setSearch] = React.useState("");
+  const { addToCart } = useCart();
 
   const fetchData = async () => {
     try {
@@ -28,6 +30,10 @@ export default function Products() {
     );
     setFilteredProducts(filtered);
   }, [search]);
+
+  const handleAddToCart = (product: Product) => {
+    addToCart(product);
+  };
 
   return (
     <div
@@ -81,7 +87,28 @@ export default function Products() {
             <h3>{product.title}</h3>
             <p>${product.price}</p>
 
-            <button>Add to Cart</button>
+            <button
+              onClick={() => handleAddToCart(product)}
+              style={{
+                padding: "8px 16px",
+                backgroundColor: "#28a745",
+                color: "white",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer",
+                fontSize: "14px",
+                fontWeight: "bold",
+                transition: "background-color 0.2s",
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.backgroundColor = "#218838";
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.backgroundColor = "#28a745";
+              }}
+            >
+              Add to Cart
+            </button>
           </div>
         ))}
       </div>

@@ -29,6 +29,9 @@ const UserDetails = (props: UserDetailsProps) => {
         <p>Email: {user.email}</p>
       </div>
       <div>
+        <p>Phone Number: {user.phoneNumber}</p>
+      </div>
+      <div>
         <p>Message: {user.message}</p>
       </div>
     </div>

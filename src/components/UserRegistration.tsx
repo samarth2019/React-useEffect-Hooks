@@ -10,11 +10,78 @@ const UserRegistration = (props: UserRegistrationProps) => {
     userName: "",
     email: "",
     message: "",
+    phoneNumber: "",
   });
+
+  // OTP related states
+  const [otp, setOtp] = useState("");
+  const [isOtpSent, setIsOtpSent] = useState(false);
+  const [isVerified, setIsVerified] = useState(false);
+  const [loading, setLoading] = useState(false);
+  
+  // Send OTP function (mock implementation for demo)
+  const sendOtp = async () => {
+    if (!user.phoneNumber) {
+      alert("Please enter your phone number.");
+      return;
+    }
+
+    setLoading(true);
+    
+    // Mock API call - replace with your actual OTP service
+    try {
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // For demo purposes, always succeed
+      setIsOtpSent(true);
+      alert(`OTP sent to ${user.phoneNumber}!\n\nFor demo: Use OTP "123456"`);
+    } catch (error) {
+      console.error("Error sending OTP:", error);
+      alert("Error sending OTP. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Verify OTP function (mock implementation for demo)
+  const verifyOtp = async () => {
+    if (!otp) {
+      alert("Please enter the OTP.");
+      return;
+    }
+
+    setLoading(true);
+    
+    try {
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // For demo purposes, accept "123456" as valid OTP
+      if (otp === "123456") {
+        setIsVerified(true);
+        alert("Phone number verified successfully!");
+      } else {
+        alert("Invalid OTP. Please try again.\n\nFor demo: Use OTP '123456'");
+      }
+    } catch (error) {
+      console.error("Error verifying OTP:", error);
+      alert("Error verifying OTP. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    
+    if (!isVerified) {
+      alert("Please verify your phone number before registering.");
+      return;
+    }
+    
     onRegister(user);
+    alert("Registration successful!");
   };
 
   const onUserNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -31,6 +98,13 @@ const UserRegistration = (props: UserRegistrationProps) => {
     }));
   };
 
+  const onPhoneNumberChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setUser((prev) => ({
+      ...prev,
+      phoneNumber: event.target.value,
+    }));
+  };
+
   const onMessageChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     setUser((prev) => ({
       ...prev,
@@ -43,11 +117,13 @@ const UserRegistration = (props: UserRegistrationProps) => {
       userName: "",
       email: "",
       message: "",
+      phoneNumber: "",
     });
     onRegister({
       userName: "",
       email: "",
       message: "",
+      phoneNumber: "",
     });
   };
 
@@ -110,6 +186,107 @@ const UserRegistration = (props: UserRegistrationProps) => {
           />
         </div>
         <div>
+          <label htmlFor="phoneNumber">Phone Number:</label>
+          <input
+            type="tel"
+            id="phoneNumber"
+            name="phoneNumber"
+            value={user.phoneNumber}
+            onChange={onPhoneNumberChange}
+            style={{
+              width: "100%",
+              padding: "8px",
+              margin: "8px 0",
+              boxSizing: "border-box",
+              borderRadius: "4px",
+              border: "1px solid #ccc",
+              marginBottom: "8px",
+            }}
+          />
+          
+          {/* OTP Verification Section */}
+          <div style={{ marginBottom: "16px" }}>
+            {!isOtpSent ? (
+              <button
+                type="button"
+                onClick={sendOtp}
+                disabled={!user.phoneNumber || loading}
+                style={{
+                  padding: "8px 16px",
+                  backgroundColor: loading ? "#ccc" : "#007bff",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "4px",
+                  cursor: loading || !user.phoneNumber ? "not-allowed" : "pointer",
+                  fontSize: "14px",
+                }}
+              >
+                {loading ? "Sending..." : "Send OTP"}
+              </button>
+            ) : (
+              <div>
+                <label htmlFor="otp">Enter OTP:</label>
+                <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                  <input
+                    type="text"
+                    id="otp"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    placeholder="Enter 6-digit OTP"
+                    maxLength={6}
+                    style={{
+                      padding: "8px",
+                      borderRadius: "4px",
+                      border: "1px solid #ccc",
+                      flex: 1,
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={verifyOtp}
+                    disabled={!otp || loading}
+                    style={{
+                      padding: "8px 16px",
+                      backgroundColor: loading ? "#ccc" : isVerified ? "#28a745" : "#007bff",
+                      color: "white",
+                      border: "none",
+                      borderRadius: "4px",
+                      cursor: loading || !otp ? "not-allowed" : "pointer",
+                      fontSize: "14px",
+                    }}
+                  >
+                    {loading ? "Verifying..." : isVerified ? "Verified ✓" : "Verify"}
+                  </button>
+                </div>
+                {isVerified && (
+                  <p style={{ color: "#28a745", fontSize: "14px", margin: "4px 0" }}>
+                    ✓ Phone number verified successfully!
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOtpSent(false);
+                    setOtp("");
+                    setIsVerified(false);
+                  }}
+                  style={{
+                    marginTop: "8px",
+                    padding: "6px 12px",
+                    backgroundColor: "transparent",
+                    color: "#007bff",
+                    border: "1px solid #007bff",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                    fontSize: "12px",
+                  }}
+                >
+                  Resend OTP
+                </button>
+              </div>
+            )}
+          </div>
+          
           <label htmlFor="message">Message:</label>
           <textarea
             id="message"
